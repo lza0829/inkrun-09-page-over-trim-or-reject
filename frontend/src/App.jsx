@@ -1,6 +1,8 @@
 import { NavLink, Route, Routes } from "react-router-dom";
 import Heads from "./pages/Heads";
 import Spool from "./pages/Spool";
+import Submit from "./pages/Submit";
+import PageCap from "./pages/PageCap";
 import Locks from "./pages/Locks";
 import StartPrint from "./pages/StartPrint";
 import Jam from "./pages/Jam";
@@ -15,6 +17,8 @@ import Verify from "./pages/Verify";
 const NAV = [
   ["/", "机头册"],
   ["/spool", "假脱机列"],
+  ["/submit", "提交册"],
+  ["/page-cap", "页帽旁读"],
   ["/locks", "独占闩"],
   ["/start", "开打手"],
   ["/jam", "卡纸灯"],
@@ -47,6 +51,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Heads />} />
             <Route path="/spool" element={<Spool />} />
+            <Route path="/submit" element={<Submit />} />
+            <Route path="/page-cap" element={<PageCap />} />
             <Route path="/locks" element={<Locks />} />
             <Route path="/start" element={<StartPrint />} />
             <Route path="/jam" element={<Jam />} />

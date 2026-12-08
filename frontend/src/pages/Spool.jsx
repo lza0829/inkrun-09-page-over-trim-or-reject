@@ -7,13 +7,15 @@ export default function Spool() {
   const [title, setTitle] = useState("班组日报");
   const [headId, setHeadId] = useState("head-a");
   const [pages, setPages] = useState(3);
+  const [mouth, setMouth] = useState("截到帽内");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
   async function refresh() {
-    const [h, j] = await Promise.all([api.heads(), api.jobs()]);
+    const [h, j, c] = await Promise.all([api.heads(), api.jobs(), api.pageCap()]);
     setHeads(h);
     setJobs(j);
+    setMouth(c["超页口"]);
   }
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function Spool() {
     setErr("");
     setMsg("");
     try {
-      await api.enqueue({ title, head_id: headId, pages: Number(pages) });
+      await api.enqueue({ title, head_id: headId, pages: Number(pages), page_over_mode: mouth });
       setMsg("已入假脱机队列");
       await refresh();
     } catch (ex) {
@@ -57,6 +59,13 @@ export default function Spool() {
             页数
             <input type="number" min={1} value={pages} onChange={(e) => setPages(e.target.value)} />
           </label>
+          <label>
+            超页选择
+            <select value={mouth} onChange={(e) => setMouth(e.target.value)}>
+              <option value="截到帽内">截到帽内</option>
+              <option value="整笔拒绝">整笔拒绝</option>
+            </select>
+          </label>
           <button type="submit">入队</button>
         </form>
         <table>
@@ -66,6 +75,7 @@ export default function Spool() {
               <th>标题</th>
               <th>机头</th>
               <th>页</th>
+              <th>申报页</th>
               <th>位次</th>
               <th>状态</th>
               <th>备注</th>
@@ -78,6 +88,7 @@ export default function Spool() {
                 <td>{j.title}</td>
                 <td>{j.head_id}</td>
                 <td>{j.pages}</td>
+                <td>{j.declared_pages ?? j.pages}</td>
                 <td>{j.queue_pos}</td>
                 <td>{j.status}</td>
                 <td>{j.note}</td>

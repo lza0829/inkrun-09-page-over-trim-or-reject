@@ -10,13 +10,25 @@ class EnqueueBody(BaseModel):
     title: str = Field(..., min_length=1)
     head_id: str
     pages: int = 1
+    # 提交册旁超页口：随单钉档。不传则听页帽旁读上的当前口档。
+    page_over_mode: str | None = None
 
 
 class PolicyBody(BaseModel):
-    exclusive_mode: str = "独占开打"
-    jam_fate: str = "卡纸挂起"
-    cancel_releases: bool = True
-    requeue_front: bool = False
+    exclusive_mode: str | None = "独占开打"
+    jam_fate: str | None = "卡纸挂起"
+    cancel_releases: bool | None = True
+    requeue_front: bool | None = False
+    page_cap: int | None = None
+    page_over_mode: str | None = None
+
+
+class MouthBody(BaseModel):
+    page_over_mode: str
+
+
+class PageCapBody(BaseModel):
+    page_cap: int
 
 
 class JamBody(BaseModel):
@@ -51,13 +63,43 @@ def api_policy():
 
 @router.put("/策略")
 def api_save_policy(body: PolicyBody):
-    return spool.save_policy(body.model_dump())
+    # 只把真正上送的字段交给裁决层，缺省字段沿用库内现值（各页保存互不冲销）。
+    try:
+        return spool.save_policy(body.model_dump(exclude_unset=True))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.get("/页帽")
+def api_page_cap():
+    return spool.page_cap_side_read()
+
+
+@router.put("/页帽/超页口")
+def api_set_mouth(body: MouthBody):
+    try:
+        return spool.set_page_over_mode(body.page_over_mode)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.put("/页帽")
+def api_set_page_cap(body: PageCapBody):
+    try:
+        return spool.set_page_cap(body.page_cap)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.get("/提交册")
+def api_submissions():
+    return spool.list_submissions()
 
 
 @router.post("/作业")
 def api_enqueue(body: EnqueueBody):
     try:
-        return spool.enqueue(body.title, body.head_id, body.pages)
+        return spool.submit(body.title, body.head_id, body.pages, body.page_over_mode)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
 

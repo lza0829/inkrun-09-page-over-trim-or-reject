@@ -21,7 +21,9 @@ export default function Verify() {
   return (
     <>
       <h2>印程合缝</h2>
-      <p className="lead">对照假脱机作业终态、独占闩与机头态，查出占闩空闲、开打无纸道一类撕裂。</p>
+      <p className="lead">
+        对照假脱机作业终态、独占闩与机头态，查出占闩空闲、开打无纸道一类撕裂，并核对页帽与超页口、提交册与假脱机列是否串档。
+      </p>
       <div className="panel">
         <button type="button" onClick={refresh}>
           重新合缝
@@ -33,7 +35,8 @@ export default function Verify() {
             </p>
             <p>
               作业数 {seam["作业数"]} · 开打中 {seam["开打中"]} · 纸道卡纸{" "}
-              {seam["纸道卡纸"] ? "是" : "否"}
+              {seam["纸道卡纸"] ? "是" : "否"} · 页帽 {seam["页帽"]} · 超页口{" "}
+              {seam["超页口"] ?? "—"}
             </p>
             {!!seam["问题"]?.length && (
               <ul>

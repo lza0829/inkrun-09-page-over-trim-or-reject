@@ -4,13 +4,15 @@ import { api } from "../api";
 export default function StartPrint() {
   const [jobs, setJobs] = useState([]);
   const [policy, setPolicy] = useState(null);
+  const [cap, setCap] = useState(null);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
   async function refresh() {
-    const [j, p] = await Promise.all([api.jobs(), api.policy()]);
+    const [j, p, c] = await Promise.all([api.jobs(), api.policy(), api.pageCap()]);
     setJobs(j);
     setPolicy(p);
+    setCap(c);
   }
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export default function StartPrint() {
       <h2>开打手</h2>
       <p className="lead">
         当前独占模式：{policy ? policy.exclusive_mode : "…"}。开打会占住机头，收口才释放。
+        {cap && ` 页帽 ${cap["页帽"]}，超页口 ${cap["超页口"]}；列上只有不超过页帽的稿，开打手才取得到。`}
       </p>
       <div className="panel">
         <h3 style={{ marginTop: 0, fontFamily: "var(--display)" }}>可开打</h3>
@@ -58,6 +61,8 @@ export default function StartPrint() {
               <th>编号</th>
               <th>标题</th>
               <th>机头</th>
+              <th>页</th>
+              <th>申报页</th>
               <th>状态</th>
               <th />
             </tr>
@@ -68,6 +73,8 @@ export default function StartPrint() {
                 <td>{j.id}</td>
                 <td>{j.title}</td>
                 <td>{j.head_id}</td>
+                <td>{j.pages}</td>
+                <td>{j.declared_pages ?? j.pages}</td>
                 <td>{j.status}</td>
                 <td>
                   <button type="button" onClick={() => start(j.id)}>
@@ -78,7 +85,7 @@ export default function StartPrint() {
             ))}
             {!ready.length && (
               <tr>
-                <td colSpan={5}>没有排队或挂起作业</td>
+                <td colSpan={7}>没有排队或挂起作业</td>
               </tr>
             )}
           </tbody>

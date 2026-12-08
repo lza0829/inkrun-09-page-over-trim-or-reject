@@ -25,6 +25,11 @@ export const api = {
   policy: () => req("/策略"),
   savePolicy: (body) => req("/策略", { method: "PUT", body: JSON.stringify(body) }),
   enqueue: (body) => req("/作业", { method: "POST", body: JSON.stringify(body) }),
+  pageCap: () => req("/页帽"),
+  setMouth: (page_over_mode) =>
+    req("/页帽/超页口", { method: "PUT", body: JSON.stringify({ page_over_mode }) }),
+  setPageCap: (page_cap) => req("/页帽", { method: "PUT", body: JSON.stringify({ page_cap }) }),
+  submissions: () => req("/提交册"),
   start: (id) => req(`/作业/${id}/开打`, { method: "POST" }),
   finish: (id) => req(`/作业/${id}/收口`, { method: "POST" }),
   cancel: (id) => req(`/作业/${id}/取消`, { method: "POST" }),
